@@ -32,7 +32,7 @@ const LOGO=`<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 29V6h8.5a6.5
 // ---------- chrome ----------
 const bar=el(`<div class="bar" data-act="why"><a class="brand" href="#top" aria-label="Pave, back to the start">${LOGO}<b>Pave</b></a><span class="where" aria-live="polite"></span><button class="snd" aria-pressed="false" aria-label="Background music"><i></i><i></i><i></i><i></i><span>Music</span></button><button class="mnu" aria-expanded="false" aria-controls="map">Map</button></div>`)
 const prog=el('<div class="prog" aria-hidden="true"><i></i></div>')
-const map=el('<dialog id="map" class="map" data-act="why" aria-label="Route map"><div class="maphead"><h2>Route map</h2><button class="x">Close</button></div><div class="lines"></div></dialog>') as HTMLDialogElement
+const map=el('<dialog id="map" class="map" data-act="why" aria-label="Route map"><div class="maphead"><h2>Route map</h2><button class="x">Close</button></div><div class="lines"></div><a class="by" href="https://amilawjsr.github.io/" target="_blank" rel="noopener">Made by <b>Amila Wijesooriya</b></a></dialog>') as HTMLDialogElement
 acts.forEach(a=>{ const s=el(`<section data-act="${a.id}"><a class="mw" href="#act-${a.id}">${a.word}</a><ol></ol></section>`); a.scenes.forEach(q=>s.querySelector('ol')!.append(el(`<li><a href="#${q.id}">${q.title}</a></li>`))); map.querySelector('.lines')!.append(s) })
 { const s=el('<section data-act="dawn"><a class="mw" href="#standards">Sources</a><ol><li><a href="#standards">The map of standards</a></li><li><a href="#sources">Every source, in full</a></li></ol></section>'); map.querySelector('.lines')!.append(s) }
 
@@ -51,7 +51,7 @@ acts.forEach((a,i)=>{ const from=(i?acts[i-1].id:'why') as Act
   a.scenes.forEach(q=>mount(q,app)) })
 dawn.forEach(q=>mount(q,app)); app.append(sourceList())
 document.querySelectorAll('.scene.side').forEach((e,i)=>{ if(i%2) e.classList.add('flip') })
-const fin=el(`<footer class="fin" data-act="dawn"><canvas class="gl" role="img" aria-label="The finished road at sunrise, busy with traffic."></canvas><div class="ft"><h2>Pave the way.</h2><p>Ask what slows people down. Build one good road. Keep it open.</p><div class="go"><a class="btn primary" href="#top">Drive it again</a><a class="btn" href="https://github.com/amilawjsr/pave" target="_blank" rel="noopener">See the code</a></div></div><small>Diagrams are simplified to teach. Product names and logos belong to their owners and are shown as examples, not endorsements.</small></footer>`); app.append(fin)
+const fin=el(`<footer class="fin" data-act="dawn"><canvas class="gl" role="img" aria-label="The finished road at sunrise, busy with traffic."></canvas><div class="ft"><h2>Pave the way.</h2><p>Ask what slows people down. Build one good road. Keep it open.</p><a class="by" href="https://amilawjsr.github.io/" target="_blank" rel="noopener">Made by <b>Amila Wijesooriya</b></a><div class="go"><a class="btn primary" href="#top">Drive it again</a><a class="btn" href="https://github.com/amilawjsr/pave" target="_blank" rel="noopener">See the code</a></div></div><small>Diagrams are simplified to teach. Product names and logos belong to their owners and are shown as examples, not endorsements.</small></footer>`); app.append(fin)
 inters.forEach(x=>new IntersectionObserver(([e])=>{x.vis=e.isIntersecting}).observe(x.root))
 
 // ---------- act skies ----------
@@ -86,8 +86,15 @@ map.addEventListener('close',()=>{ mnu.setAttribute('aria-expanded','false'); le
 mnu.onclick=()=>{ map.showModal(); mnu.setAttribute('aria-expanded','true'); lenis?.stop(); music.chime(1) }; (map.querySelector('.x') as HTMLElement).onclick=closeMap
 map.setAttribute('data-lenis-prevent','')
 const snd=bar.querySelector('.snd') as HTMLButtonElement, hs=hero.querySelector('.hs') as HTMLButtonElement
-const tog=()=>{ const on=music.toggle(); snd.setAttribute('aria-pressed',String(on)); hs.textContent=on?'Music is on':'Play the music' }; snd.onclick=tog; hs.onclick=tog
-document.addEventListener('visibilitychange',()=>{ if(document.hidden&&music.on){ tog(); resume=true } else if(!document.hidden&&resume){ resume=false; tog() } }); let resume=false
+const tog=()=>{ const on=music.toggle(); snd.setAttribute('aria-pressed',String(on)); hs.textContent=on?'Music is on':'Play the music' }; 
+// Music starts by itself. Browsers hold sound back until the visitor's first click, tap or key, so if it is blocked, that first gesture starts it. Turning it off is remembered.
+const PREF='pave-music', store=(v:string)=>{ try{ localStorage.setItem(PREF,v) }catch{} }, prefOff=()=>{ try{ return localStorage.getItem(PREF)==='off' }catch{ return false } }
+const evs=['pointerup','click','keydown'] as const; let waiting=!prefOff()
+const armed=()=>{ waiting=false; evs.forEach(e=>removeEventListener(e,begin,true)) }
+const begin=(e?:Event)=>{ if(!waiting||document.hidden||(e?.target as Element|undefined)?.closest?.('.snd,.hs')) return; void music.unlock().then(ok=>{ if(ok&&waiting&&!document.hidden){ armed(); if(!music.on) tog() } }) }
+const press=()=>{ armed(); tog(); store(music.on?'on':'off') }; snd.onclick=press; hs.onclick=press
+if(waiting){ evs.forEach(e=>addEventListener(e,begin,true)); begin() }
+document.addEventListener('visibilitychange',()=>{ if(document.hidden&&music.on){ tog(); resume=true } else if(!document.hidden&&resume){ resume=false; tog() } else begin() }); let resume=false
 
 // ---------- loop ----------
 const marks=[...document.querySelectorAll<HTMLElement>('.hero,.act,.scene,.sourcelist,.fin')], where=bar.querySelector('.where')!, fill=prog.firstElementChild as HTMLElement, tc=document.querySelector('meta[name=theme-color]')!
