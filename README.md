@@ -27,7 +27,7 @@ Every scene links to the document it comes from: CNCF, DORA, OpenGitOps, OpenSSF
 
 - **Three.js** with custom shaders for the opening and closing landscapes. About 2,000 paving stones are animated individually on the GPU.
 - **Canvas 2D** and a small drawing kit ([`src/kit.ts`](src/kit.ts)) for the scenes.
-- **Web Audio** for the music, composed live by code. No audio files.
+- **Web Audio** for the music, composed live by code. No audio files. It starts by itself, or on the first click or tap where the browser blocks autoplay.
 - **Mona Sans**, **Lenis**, **Lucide**, **Simple Icons**, **Vite**, **TypeScript**.
 
 It respects reduced-motion settings and works with a keyboard.
@@ -36,6 +36,10 @@ It respects reduced-motion settings and works with a keyboard.
 npm install
 npm run dev
 ```
+
+## Author
+
+Made by [Amila Wijesooriya](https://amilawjsr.github.io/).
 
 ## Licence
 

@@ -20,6 +20,8 @@ export class Music {
     const dl=c.createDelay(2), fb=c.createGain(); dl.delayTime.value=60/88*.75; fb.gain.value=.36; this.echo=c.createGain(); this.echo.gain.value=.38; this.echo.connect(dl); dl.connect(fb).connect(dl); dl.connect(this.bus); dl.connect(this.wet)
     this.nb=c.createBuffer(1,c.sampleRate*.3,c.sampleRate); const d=this.nb.getChannelData(0); for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1 }
   echo!:GainNode
+  /** true once the browser lets sound play; resolves false if it is still blocked */
+  async unlock(){ if(!this.c) this.init(); const c=this.c!; await Promise.race([c.resume().catch(()=>{}),new Promise(r=>setTimeout(r,600))]); return (c.state as string)==='running' }
   toggle(){ if(!this.c) this.init(); const c=this.c!; this.on=!this.on; if(this.on){ void c.resume(); this.next=c.currentTime+.1; this.step=0; this.id=window.setInterval(()=>this.tick(),40) } else { clearInterval(this.id); setTimeout(()=>{ if(!this.on) void c.suspend() },1200) }
     this.out.gain.cancelScheduledValues(c.currentTime); this.out.gain.setTargetAtTime(this.on?.62:0,c.currentTime,this.on?.9:.25); return this.on }
   voice(f:number,t:number,o:{type?:OscillatorType;a?:number;d?:number;g?:number;lp?:number;wet?:number;echo?:boolean;det?:number}){ const c=this.c!,v=c.createOscillator(),e=c.createGain(),l=c.createBiquadFilter(); v.type=o.type??'triangle'; v.frequency.value=f; v.detune.value=o.det??0; l.type='lowpass'; l.frequency.value=o.lp??3000
